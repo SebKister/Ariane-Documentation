@@ -72,14 +72,15 @@ freshly created worktree.
 
 ## Deployment
 
-`.github/workflows/deploy-docs.yml` builds the site and rsyncs `build/` to the documentation VPS,
-mirroring the MNemo and JedEye pipelines. It runs on pushes to `main` and on manual dispatch from the
-Actions tab, and ships to `/ariane` on the host so the site is served from
-`https://manuals.arianesline.com/ariane/`.
+`.github/workflows/deploy-docs.yml` builds the site and deploys `build/` to Cloudflare as the
+assets-only Worker `manuals-ariane` (config: `wrangler.toml`), mirroring the MNemo and JedEye
+pipelines. It runs on pushes to `main` and on manual dispatch from the Actions tab. The hub Worker
+`arianesline-manuals` (SebKister/arianesline-wp, `workers/manuals`) owns manuals.arianesline.com and
+forwards `/ariane/*` to it, so the site is served from `https://manuals.arianesline.com/ariane/`.
 
-It requires the `DOCS_DEPLOY_KEY` repository secret — an SSH key restricted to the write-only rrsync
-jail scoped to the docs directory. Without that secret the deploy step fails and nothing is
-published.
+It requires the `CLOUDFLARE_API_TOKEN` repository secret (Workers Scripts: Edit on the ArianesLine
+account). Without that secret the deploy step fails and nothing is published. This repo can only
+replace its own Worker, never another product's.
 
 The MNemo repository additionally generates a downloadable PDF of the manual on each deploy, and has
 a "Cut manual version" workflow that freezes it as a versioned download. Neither is set up here; copy
